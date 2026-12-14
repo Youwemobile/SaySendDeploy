@@ -2,36 +2,33 @@ global:
   deployDate: ""
   # Shared by every service's Ingress (fastapi-base `ingress`)
   ingress:
-    host: "" # stage: set by the source repo's CI; prod: environments/prod.yaml
+    host: "saysend-stage-004.k8s-dev.saysend.me" # stage: set by the source repo's CI; prod: environments/prod.yaml
     annotations:
       kubernetes.io/ingress.class: "haproxy"
       cert-manager.io/cluster-issuer: "letsencrypt-prod"
     tls:
       enabled: true
       secretName: saysend-tls
-
 auth-service:
   image:
     repository: docker-registry.lifeulike.net/saysend/auth
-    tag: "latest"
+    tag: "stage-004"
   ingress:
     path: /auth
     denyInternal: true
   migrations:
     enabled: true
-
 transcription-service:
   image:
     repository: docker-registry.lifeulike.net/saysend/transcription
-    tag: "latest"
+    tag: "stage-004"
   ingress:
     path: /transcription
     bodySize: "1536k" # /transcription/v1/transcribe audio upload
-
 translation-service:
   image:
     repository: docker-registry.lifeulike.net/saysend/translation
-    tag: "latest"
+    tag: "stage-004"
   ingress:
     path: /translation
     denyInternal: true
@@ -40,11 +37,10 @@ translation-service:
   # Admin writes ask every pod to reload its settings cache (SETTINGS_PEERS_HOST).
   headlessService:
     enabled: true
-
 billing-service:
   image:
     repository: docker-registry.lifeulike.net/saysend/billing
-    tag: "latest"
+    tag: "stage-004"
   ingress:
     path: /billing
     denyInternal: true

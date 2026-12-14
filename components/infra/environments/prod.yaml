@@ -1,2 +1,1 @@
-ingress:
-  host: api.saysend.me
+# Prod uses the chart defaults from ../values.yaml.

@@ -46,7 +46,14 @@ spec:
               exec:
                 command: ["sleep", "{{ .Values.preStopSleepSeconds }}"]
           {{- end }}
-          {{- if .Values.env }}
+          {{- if or .Values.env .Values.ingress.path }}
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+            {{- if .Values.ingress.path }}
+            # The Ingress strips this prefix; the app gets it back here
+            - name: UVICORN_ROOT_PATH
+              value: {{ .Values.ingress.path | quote }}
+            {{- end }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}

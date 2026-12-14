@@ -15,5 +15,13 @@ preStopSleepSeconds: 5
 
 env: []
 
+# External access. Host, TLS and shared annotations come from global.ingress.
+ingress:
+  # Path prefix, e.g. /auth; also the app's UVICORN_ROOT_PATH. Empty: no Ingress.
+  path: ""
+  bodySize: "512k" # request body cap
+  # 404 for /v1/internal from outside (for services that have it)
+  denyInternal: false
+
 migrations:
   enabled: false

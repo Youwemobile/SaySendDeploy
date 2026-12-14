@@ -1,0 +1,44 @@
+{{- if .Values.ingress.path }}
+{{- $global := (.Values.global).ingress | default dict }}
+{{- $path := .Values.ingress.path }}
+{{- $host := required "global.ingress.host is required" $global.host | quote }}
+# One Ingress per service: haproxy-ingress applies proxy-body-size per Ingress
+# resource, not per path. The prefix is stripped here and handed back to the
+# app through UVICORN_ROOT_PATH (see deployment.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "fastapi-base.name" . }}
+  annotations:
+    {{- with $global.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    haproxy-ingress.github.io/rewrite-target: /
+    haproxy-ingress.github.io/proxy-body-size: {{ .Values.ingress.bodySize | quote }}
+    {{- if .Values.ingress.denyInternal }}
+    # /v1/internal is unauthenticated, for in-cluster calls only. Matched on the
+    # decoded path, with and without the prefix (whether this runs before or
+    # after the rewrite); an undecodable path is denied too, since url_dec
+    # returns nothing for it while uvicorn still routes it.
+    haproxy-ingress.github.io/config-backend: |
+      http-request deny deny_status 404 if { path,url_dec -m beg {{ $path }}/v1/internal /v1/internal } || !{ path,url_dec -m found }
+    {{- end }}
+spec:
+  {{- if ($global.tls).enabled }}
+  tls:
+    - hosts:
+        - {{ $host }}
+      secretName: {{ $global.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: {{ $path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "fastapi-base.name" . }}
+                port:
+                  number: {{ .Values.service.port | default 80 }}
+{{- end }}

@@ -1,6 +1,10 @@
 # Prod release version: the image tag for every service below (`tag: *release`)
 releaseVersion: &release "1.4.1"
 
+global:
+  ingress:
+    host: api.saysend.me
+
 auth-service:
   replicaCount: 2
   image:
